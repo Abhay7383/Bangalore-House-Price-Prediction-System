@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>House Price Predictor</title>
+</head>
+
+<body class="bg-dark">
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card mt-5 shadow">
+
+        <div class="card-header text-center">
+          <h2>Welcome to House Price Predictor</h2>
+        </div>
+
+        <div class="card-body">
+          <form id="predictForm">
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Location</label>
+                <select class="form-control" id="location" name="location" required>
+                  {% for location in locations %}
+                  <option value="{{location}}">{{location}}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold">BHK</label>
+                <input type="number" class="form-control" id="bhk" name="bhk" min="1" required>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Bathrooms</label>
+                <input type="number" class="form-control" id="bath" name="bath" min="1" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Total Sqft</label>
+                <input type="number" class="form-control" id="total_sqft" name="total_sqft" min="300" required>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button type="button" class="btn btn-primary" onclick="send_data()">
+                Predict Price
+              </button>
+            </div>
+          </form>
+
+          <div class="text-center mt-4">
+            <h4 id="prediction"></h4>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function send_data() {
+  const form = document.getElementById("predictForm");
+
+  const bhk = Number(form.bhk.value);
+  const bath = Number(form.bath.value);
+  const sqft = Number(form.total_sqft.value);
+
+  if (bhk <= 0 || bath <= 0 || sqft <= 0) {
+    document.getElementById("prediction").innerHTML =
+      " Please enter valid positive values";
+    return;
+  }
+
+  const fd = new FormData(form);
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/predict", true);
+
+  document.getElementById("prediction").innerHTML = "Predicting price...";
+
+  xhr.onload = function () {
+    document.getElementById("prediction").innerHTML =
+      "Prediction: ₹ " + xhr.responseText;
+  };
+
+  xhr.send(fd);
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
